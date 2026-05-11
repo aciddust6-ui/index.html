@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GREEN-API Test Console</title>
+    <style>
+        /* Сброс и базовые стили */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            max-width: 700px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .credentials-section {
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .credentials-section h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #4a5568;
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #2d3748;
+            background: #ffffff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.2);
+        }
+
+        .actions-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        button {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            flex: 1 1 auto;
+            min-width: 140px;
+            white-space: nowrap;
+        }
+
+        button:hover {
+            background: #3182ce;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button.secondary {
+            background: #718096;
+        }
+
+        button.secondary:hover {
+            background: #4a5568;
+        }
+
+        .dynamic-params {
+            background: #fefcbf;
+            border: 1px solid #f6e05e;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+            display: none;
+        }
+
+        .dynamic-params.active {
+            display: block;
+        }
+
+        .dynamic-params h3 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #975a16;
+            margin-bottom: 12px;
+        }
+
+        .response-section {
+            margin-top: 24px;
+        }
+
+        .response-section label {
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        textarea {
+            width: 100%;
+            height: 200px;
+            background: #2d3748;
+            color: #e2e8f0;
+            border: none;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        textarea:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.4);
+        }
+
+        .error-message {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .error-message.visible {
+            display: block;
+        }
+
+        @media (max-width: 480px) {
+            .actions-section {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>GREEN-API Консоль</h1>
+
+        <!-- Блок ввода авторизационных данных -->
+        <div class="credentials-section">
+            <h2>Параметры подключения</h2>
+            <div class="input-group">
+                <label for="idInstance">idInstance</label>
+                <input type="text" id="idInstance" placeholder="Введите idInstance" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label for="apiTokenInstance">ApiTokenInstance</label>
+                <input type="password" id="apiTokenInstance" placeholder="Введите ApiTokenInstance" autocomplete="off">
+            </div>
+        </div>
+
+        <!-- Кнопки вызова методов -->
+        <div class="actions-section">
+            <button onclick="callMethod('getSettings')" title="Получить настройки инстанса">getSettings</button>
+            <button onclick="callMethod('getStateInstance')" title="Получить состояние инстанса">getStateInstance</button>
+            <button onclick="prepareSendMessage()" title="Отправить текстовое сообщение">sendMessage</button>
+            <button onclick="prepareSendFileByUrl()" title="Отправить файл по URL">sendFileByUrl</button>
+        </div>
+
+        <!-- Динамические поля для sendMessage / sendFileByUrl -->
+        <div id="dynamicParams" class="dynamic-params">
+            <h3 id="dynamicTitle">Параметры отправки</h3>
+            <div class="input-group" id="chatIdGroup">
+                <label for="chatId">Chat ID (номер телефона в формате 7XXXXXXXXXX@c.us)</label>
+                <input type="text" id="chatId" placeholder="71234567890@c.us">
+            </div>
+            <div class="input-group" id="messageGroup">
+                <label for="message">Текст сообщения</label>
+                <input type="text" id="message" placeholder="Введите сообщение">
+            </div>
+            <div class="input-group" id="urlFileGroup" style="display: none;">
+                <label for="urlFile">URL файла</label>
+                <input type="text" id="urlFile" placeholder="https://example.com/file.pdf">
+            </div>
+            <div class="input-group" id="fileNameGroup" style="display: none;">
+                <label for="fileName">Имя файла</label>
+                <input type="text" id="fileName" placeholder="document.pdf">
+            </div>
+            <button id="executeBtn" class="secondary" onclick="executePreparedMethod()">Выполнить запрос</button>
+        </div>
+
+        <!-- Блок вывода ответа -->
+        <div class="response-section">
+            <label for="responseArea">Ответ сервера</label>
+            <textarea id="responseArea" readonly placeholder="Ответ появится здесь..."></textarea>
+            <div id="errorMessage" class="error-message"></div>
+        </div>
+    </div>
+
+    <script>
+        // Текущий подготовленный метод (sendMessage / sendFileByUrl)
+        let currentMethod = null;
+
+        // Функция для отображения ошибки
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('visible');
+            setTimeout(() => errorDiv.classList.remove('visible'), 6000);
+        }
+
+        // Проверка заполнения основных полей
+        function getCredentials() {
+            const idInstance = document.getElementById('idInstance').value.trim();
+            const apiTokenInstance = document.getElementById('apiTokenInstance').value.trim();
+            if (!idInstance || !apiTokenInstance) {
+                showError('Заполните idInstance и ApiTokenInstance');
+                return null;
+            }
+            return { idInstance, apiTokenInstance };
+        }
+
+        // Базовый вызов API
+        async function callApi(method, data = null) {
+            const credentials = getCredentials();
+            if (!credentials) return;
+
+            const { idInstance, apiTokenInstance } = credentials;
+            const baseUrl = `https://api.green-api.com/waInstance${idInstance}`;
+            const url = `${baseUrl}/${method}/${apiTokenInstance}`;
+
+            const options = {
+                method: data ? 'POST' : 'GET',
+                headers: data ? { 'Content-Type': 'application/json' } : undefined,
+            };
+            if (data) {
+                options.body = JSON.stringify(data);
+            }
+
+            try {
+                const response = await fetch(url, options);
+                const json = await response.json();
+                document.getElementById('responseArea').value = JSON.stringify(json, null, 2);
+            } catch (error) {
+                showError(`Ошибка запроса: ${error.message}`);
+                document.getElementById('responseArea').value = '';
+            }
+        }
+
+        // Прямой вызов getSettings / getStateInstance
+        async function callMethod(method) {
+            hideDynamicParams();
+            await callApi(method);
+        }
+
+        // Показать блок параметров для sendMessage
+        function prepareSendMessage() {
+            currentMethod = 'sendMessage';
+            document.getElementById('dynamicTitle').textContent = 'Отправка сообщения';
+            // Показать/скрыть нужные поля
+            document.getElementById('chatIdGroup').style.display = 'block';
+            document.getElementById('messageGroup').style.display = 'block';
+            document.getElementById('urlFileGroup').style.display = 'none';
+            document.getElementById('fileNameGroup').style.display = 'none';
+            document.getElementById('executeBtn').style.display = 'inline-block';
+            document.getElementById('dynamicParams').classList.add('active');
+            // Очистить поля
+            document.getElementById('chatId').value = '';
+            document.getElementById('message').value = '';
+        }
+
+        // Показать блок параметров для sendFileByUrl
+        function prepareSendFileByUrl() {
+            currentMethod = 'sendFileByUrl';
+            document.getElementById('dynamicTitle').textContent = 'Отправка файла по URL';
+            document.getElementById('chatIdGroup').style.display = 'block';
+            document.getElementById('messageGroup').style.display = 'none';
+            document.getElementById('urlFileGroup').style.display = 'block';
+            document.getElementById('fileNameGroup').style.display = 'block';
+            document.getElementById('executeBtn').style.display = 'inline-block';
+            document.getElementById('dynamicParams').classList.add('active');
+            // Очистить поля
+            document.getElementById('chatId').value = '';
+            document.getElementById('urlFile').value = '';
+            document.getElementById('fileName').value = '';
+        }
+
+        // Выполнить подготовленный метод (sendMessage или sendFileByUrl)
+        async function executePreparedMethod() {
+            if (!currentMethod) return;
+
+            const credentials = getCredentials();
+            if (!credentials) return;
+
+            let data = {};
+            const chatId = document.getElementById('chatId').value.trim();
+            if (!chatId) {
+                showError('Укажите Chat ID');
+                return;
+            }
+
+            if (currentMethod === 'sendMessage') {
+                const message = document.getElementById('message').value.trim();
+                if (!message) {
+                    showError('Введите текст сообщения');
+                    return;
+                }
+                data = { chatId, message };
+            } else if (currentMethod === 'sendFileByUrl') {
+                const urlFile = document.getElementById('urlFile').value.trim();
+                const fileName = document.getElementById('fileName').value.trim();
+                if (!urlFile || !fileName) {
+                    showError('Заполните URL файла и имя файла');
+                    return;
+                }
+                data = { chatId, urlFile, fileName };
+            }
+
+            hideDynamicParams();
+            await callApi(currentMethod, data);
+            currentMethod = null;
+        }
+
+        // Скрыть блок динамических параметров
+        function hideDynamicParams() {
+            document.getElementById('dynamicParams').classList.remove('active');
+            currentMethod = null;
+        }
+    </script>
+</body>
+</html>
